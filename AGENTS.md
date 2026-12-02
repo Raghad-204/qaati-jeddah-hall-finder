@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Halls are static data in src/lib/halls.ts for now; the add-hall form only validates (src/lib/add-hall-schema.ts) and does not save. Why: real saving and admin approval come in a later step.
+- Filters live in URL search params parsed by src/lib/search.ts. Why: shareable results and back-button support.
+- Each page renders a phone layout (below md) and a computer layout (md+) matching the 01–07 and W01–W04 designs. Why: the two designs differ structurally, not just in sizing.
+- Favorites are stored in the browser (localStorage) and shown at /halls?fav=1. Why: no accounts and no extra page beyond the PRD.

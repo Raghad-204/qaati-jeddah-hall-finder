@@ -10,33 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AddRouteImport } from './routes/add'
+import { Route as SubmittedRouteImport } from './routes/submitted'
+import { Route as HallsIndexRouteImport } from './routes/halls.index'
+import { Route as HallsIdRouteImport } from './routes/halls.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AddRoute = AddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubmittedRoute = SubmittedRouteImport.update({
+  id: '/submitted',
+  path: '/submitted',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HallsIndexRoute = HallsIndexRouteImport.update({
+  id: '/halls/',
+  path: '/halls/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HallsIdRoute = HallsIdRouteImport.update({
+  id: '/halls/$id',
+  path: '/halls/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/add': typeof AddRoute
+  '/submitted': typeof SubmittedRoute
+  '/halls/$id': typeof HallsIdRoute
+  '/halls/': typeof HallsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/add': typeof AddRoute
+  '/submitted': typeof SubmittedRoute
+  '/halls/$id': typeof HallsIdRoute
+  '/halls': typeof HallsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/add': typeof AddRoute
+  '/submitted': typeof SubmittedRoute
+  '/halls/$id': typeof HallsIdRoute
+  '/halls/': typeof HallsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/add' | '/submitted' | '/halls/$id' | '/halls/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/add' | '/submitted' | '/halls/$id' | '/halls'
+  id: '__root__' | '/' | '/add' | '/submitted' | '/halls/$id' | '/halls/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AddRoute: typeof AddRoute
+  SubmittedRoute: typeof SubmittedRoute
+  HallsIdRoute: typeof HallsIdRoute
+  HallsIndexRoute: typeof HallsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +88,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/add': {
+      id: '/add'
+      path: '/add'
+      fullPath: '/add'
+      preLoaderRoute: typeof AddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/submitted': {
+      id: '/submitted'
+      path: '/submitted'
+      fullPath: '/submitted'
+      preLoaderRoute: typeof SubmittedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/halls/': {
+      id: '/halls/'
+      path: '/halls'
+      fullPath: '/halls/'
+      preLoaderRoute: typeof HallsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/halls/$id': {
+      id: '/halls/$id'
+      path: '/halls/$id'
+      fullPath: '/halls/$id'
+      preLoaderRoute: typeof HallsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AddRoute: AddRoute,
+  SubmittedRoute: SubmittedRoute,
+  HallsIdRoute: HallsIdRoute,
+  HallsIndexRoute: HallsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
