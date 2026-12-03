@@ -25,6 +25,14 @@ describe("whatsapp link", () => {
   });
 });
 
+describe("placeholder whatsapp", () => {
+  it("0500000000 opens WhatsApp without a number", () => {
+    const url = whatsappLink({ phone: "0500000000", hallName: "قاعة الياسمين", event: "زواج", date: "x", guests: "1" });
+    expect(url.startsWith("https://wa.me/?text=")).toBe(true);
+    expect(decodeURIComponent(url.split("text=")[1]!)).toBe("السلام عليكم، شفت قاعة الياسمين في قاعتي وأبغا أستفسر عن الحجز.");
+  });
+});
+
 describe("add hall form", () => {
   const valid = { name: "س", type: "hotel", events: ["wedding"], area: "north", district: "الروضة", capacity: "200", price: "9000", services: "ضيافة", images: [1, 2, 3], whatsapp: "0551234567" };
   it("accepts a complete form", () => expect(addHallSchema.safeParse(valid).success).toBe(true));

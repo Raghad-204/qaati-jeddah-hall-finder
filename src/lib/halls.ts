@@ -225,8 +225,13 @@ export const arPrice = (n: number) => `${arNum(n)} ر.س`;
 export const toLatinDigits = (s: string) =>
   s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 
+export const PLACEHOLDER_WHATSAPP = "0500000000";
+
 export function whatsappLink(opts: { phone: string; hallName: string; event: string; date: string; guests: string }) {
   const digits = toLatinDigits(opts.phone).replace(/\D/g, "");
+  if (digits === PLACEHOLDER_WHATSAPP) {
+    return `https://wa.me/?text=${encodeURIComponent(`السلام عليكم، شفت ${opts.hallName} في قاعتي وأبغا أستفسر عن الحجز.`)}`;
+  }
   const intl = digits.startsWith("0") ? `966${digits.slice(1)}` : digits;
   const msg = `السلام عليكم، أبي أستفسر عن ${opts.hallName} لمناسبة ${opts.event} بتاريخ ${opts.date} لعدد ${opts.guests} ضيف. (من موقع قاعتي)`;
   return `https://wa.me/${intl}?text=${encodeURIComponent(msg)}`;
