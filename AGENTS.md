@@ -38,3 +38,4 @@ use the editor.
 - Each page renders a phone layout (below md) and a computer layout (md+) matching the 01–07 and W01–W04 designs. Why: the two designs differ structurally, not just in sizing.
 - Favorites are stored in the browser (localStorage) and shown at /halls?fav=1. Why: no accounts and no extra page beyond the PRD.
 - Hall categories (الأقسام) live in src/lib/categories.ts and filter /halls via the `type` search param. Why: reuse the results page and empty state.
+- hall-images: anon insert-only (jpg/png/webp ≤5MB via bucket limits + extension check); update/delete admin-only. Why: owners submit without accounts but cannot overwrite files.
