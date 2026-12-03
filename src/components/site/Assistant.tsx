@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Landmark, Send, X } from "lucide-react";
+import { MessageCircle, Send, X } from "lucide-react";
 import { chatAssistant } from "@/lib/assistant.functions";
 import { arNum, arPrice, type Hall } from "@/lib/halls";
 
@@ -42,7 +42,7 @@ export function Assistant() {
           onClick={() => setOpen(true)}
           className="fixed bottom-24 left-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#5B3A70] text-[#F7F3EF] shadow-card md:bottom-6 md:left-6"
         >
-          <Landmark className="h-6 w-6" />
+          <MessageCircle className="h-6 w-6" />
         </button>
       )}
       {open && (
@@ -94,13 +94,15 @@ export function Assistant() {
             {m.isPending && <p className="text-sm text-muted-foreground" aria-live="polite">يدور لك...</p>}
             <div ref={end} />
           </div>
-          <div className="flex gap-2 overflow-x-auto px-4 pb-2">
-            {CHIPS.map((c) => (
-              <button key={c} type="button" disabled={m.isPending} onClick={() => send(c)} className="shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-primary disabled:opacity-50">
-                {c}
-              </button>
-            ))}
-          </div>
+          {msgs.length === 0 && (
+            <div className="flex gap-2 overflow-x-auto px-4 pb-2">
+              {CHIPS.map((c) => (
+                <button key={c} type="button" disabled={m.isPending} onClick={() => send(c)} className="shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-primary disabled:opacity-50">
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
           <form
             className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-foreground/10 p-3"
             onSubmit={(e) => { e.preventDefault(); send(text); }}

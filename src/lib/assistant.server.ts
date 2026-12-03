@@ -4,6 +4,9 @@ import { areaLabel, typeLabel, type Hall } from "./halls";
 export type ChatTurn = { role: "user" | "assistant"; text: string };
 export type AssistantReply = { reply: string; halls: Hall[] };
 
+/** Keeps the district spelling the same as the rest of the site: «حي», never «حى». */
+export const fixHayy = (s: string) => s.replace(/\u062d\u0649(?=[^\u0627-\u064a]|$)/g, "\u062d\u064a");
+
 const RULES = `أنت «مساعد قاعتي»، مساعد ودود يساعد الزوار يلقون قاعة مناسبات في جدة.
 القواعد:
 - استخدم فقط القاعات الموجودة في القائمة المرفقة. لا تخترع قاعات أو أسعار أو توفر أو تفاصيل غير موجودة.
@@ -13,6 +16,7 @@ const RULES = `أنت «مساعد قاعتي»، مساعد ودود يساعد
 - إذا ما فيه قاعة تطابق، قلها بصراحة واقترح أقرب الخيارات (حتى ٣).
 - إذا السؤال مو عن القاعات أو المناسبات، اعتذر بلطف وقل إنك تساعد في القاعات بس، واترك hall_ids فاضية.
 - رد بالعربي وباللهجة السعودية، قصير وودود، بدون إيموجي، وجملتين قصيرتين كحد أقصى. استخدم الأرقام العربية.
+- اكتب اسم الحي «حي» بالياء (مثل «حي الروضة»)، ولا تكتبه «حى» أبدًا.
 - لا تكتب تفاصيل القاعات في النص؛ تظهر ككروت تلقائيًا من hall_ids (حتى ٣، مرتبة من الأنسب).
 مثال: الزائر «أبغا قاعة لـ ٢٥٠ شخص شمال جدة» → reply «لقيت لك قاعتين تناسب العدد في شمال جدة:» مع معرّفات القاعتين.`;
 
@@ -44,7 +48,7 @@ export async function askAssistant(turns: ChatTurn[], halls: Hall[]): Promise<As
       .filter((h): h is Hall => !!h)
       .filter((h, i, a) => a.indexOf(h) === i)
       .slice(0, 3);
-    return { reply: parsed.reply, halls: picked };
+    return { reply: fixHayy(parsed.reply), halls: picked.map((h) => ({ ...h, district: fixHayy(h.district) })) };
   } catch (e) {
     if (e instanceof GatewayError) console.error("assistant gateway", e.code, e.ids);
     else console.error(e);
