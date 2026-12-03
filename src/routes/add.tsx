@@ -55,8 +55,6 @@ function AddHall() {
   const err = (k: keyof Form) => errors[k];
   const cls = (k: keyof Form) => `${inputBase} ${errors[k] ? "border-destructive" : ""}`;
 
-  const filled = [form.name, form.type, form.events.length, form.area, form.district, form.capacity, form.price, form.services, form.images.length >= 3, form.whatsapp].filter(Boolean).length;
-  const progress = Math.ceil((filled / 10) * 3);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,16 +133,18 @@ function AddHall() {
       <Field label="رقم الواتساب" error={err("whatsapp")} id="f-wa">
         <input id="f-wa" dir="ltr" inputMode="numeric" className={`${cls("whatsapp")} text-right`} placeholder="05XXXXXXXX" maxLength={10} value={form.whatsapp} aria-invalid={!!err("whatsapp")} onChange={(e) => set("whatsapp", e.target.value)} />
       </Field>
-      <button type="submit" className={`${btnPrimary} hidden w-full md:inline-flex`}>
-        أرسل قاعتك
-      </button>
+      {desktop && (
+        <button type="submit" className={`${btnPrimary} w-full`}>
+          أرسل قاعتك
+        </button>
+      )}
     </form>
   );
 
   return (
     <div className="min-h-screen bg-background">
       {/* Mobile 06 */}
-      <div className="px-5 pt-6 pb-28 md:hidden">
+      <div className="px-5 pt-6 md:hidden">
         <div className="flex items-center gap-3">
           <Link to="/" aria-label="رجوع" className="flex h-9 w-9 items-center justify-center rounded-full bg-card shadow-card">
             <ChevronRight className="h-4 w-4" />
@@ -152,11 +152,8 @@ function AddHall() {
           <h1 className="text-3xl font-bold">أضف قاعتك</h1>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">عبّ بياناتها مرة وحدة، ونراجعها وننشرها مجانًا.</p>
-        <div className="mt-4 grid grid-cols-3 gap-2" aria-hidden>
-          {[1, 2, 3].map((n) => <span key={n} className={`h-1 rounded-full ${n <= progress ? "bg-primary" : "bg-border"}`} />)}
-        </div>
         <div className={`${cardBase} mt-5 p-4`}>{!desktop && formEl}</div>
-        <div className="fixed inset-x-0 bottom-0 z-40 bg-background px-5 py-4">
+        <div className="sticky bottom-0 z-40 -mx-5 mt-5 bg-background px-5 py-4">
           <button type="submit" form="add-hall" className={`${btnPrimary} w-full`}>أرسل قاعتك</button>
         </div>
       </div>

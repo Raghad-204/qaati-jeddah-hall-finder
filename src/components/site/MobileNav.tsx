@@ -1,12 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { CirclePlus, Heart, Home, Search } from "lucide-react";
+import { CirclePlus, Heart, Home, LayoutGrid } from "lucide-react";
 
 export function MobileNav() {
   const loc = useLocation();
   const fav = (loc.search as Record<string, unknown>)["fav"] === "1";
   const items = [
     { key: "home", label: "الرئيسية", Icon: Home, active: loc.pathname === "/", to: "/" as const, search: {} },
-    { key: "halls", label: "القاعات", Icon: Search, active: loc.pathname === "/halls" && !fav, to: "/halls" as const, search: {} },
+    { key: "categories", label: "الأقسام", Icon: LayoutGrid, active: loc.pathname === "/categories" || (loc.pathname === "/halls" && !fav), to: "/categories" as const, search: {} },
     { key: "fav", label: "المفضلة", Icon: Heart, active: loc.pathname === "/halls" && fav, to: "/halls" as const, search: { fav: "1" } },
     { key: "add", label: "أضف قاعتك", Icon: CirclePlus, active: loc.pathname === "/add", to: "/add" as const, search: {} },
   ];

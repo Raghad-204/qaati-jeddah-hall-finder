@@ -8,6 +8,7 @@ import { MobileNav } from "@/components/site/MobileNav";
 import { FavButton, HallCard, HallRow } from "@/components/site/HallCard";
 import { ArchArt } from "@/components/site/ArchArt";
 import { btnPrimary } from "@/components/site/ui";
+import { CATEGORIES } from "@/lib/categories";
 
 export const Route = createFileRoute("/halls/")({
   validateSearch: (s: Record<string, unknown>) => parseSearch(s),
@@ -29,11 +30,15 @@ function HallsPage() {
   const favs = useFavorites();
   const isFav = search.fav === "1";
   const base = filterHalls(HALLS, filterSearch(search));
-  const results = isFav ? base.filter((h) => favs.has(h.id)) : base;
+  const typed = search.type ? base.filter((h) => h.type === search.type) : base;
+  const results = isFav ? typed.filter((h) => favs.has(h.id)) : typed;
+  const category = CATEGORIES.find((c) => c.type === search.type);
   const chips = summaryChips(search);
   const { fav: _f, ...editSearch } = search;
   const title = isFav
     ? "المفضلة"
+    : category
+      ? category.label
     : results.length
       ? `لقينا لك ${arNum(results.length)} ${hallsWord(results.length)}`
       : "نتائج البحث";
@@ -64,7 +69,7 @@ function HallsPage() {
           <Link to="/" search={editSearch} aria-label="رجوع" className="flex h-9 w-9 items-center justify-center rounded-full bg-card shadow-card">
             <ChevronRight className="h-4 w-4" />
           </Link>
-          <h1 className="text-2xl font-bold">{results.length || isFav ? title : "نتائج البحث"}</h1>
+          <h1 className="text-2xl font-bold">{results.length || isFav || category ? title : "نتائج البحث"}</h1>
         </div>
         {chips.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">

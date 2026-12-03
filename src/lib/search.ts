@@ -1,6 +1,6 @@
-import { AREAS, BUDGETS, EVENTS, GUESTS, labelOf, type Filters } from "./halls";
+import { AREAS, BUDGETS, EVENTS, GUESTS, HALL_TYPES, labelOf, type Filters } from "./halls";
 
-export type Search = Filters & { fav?: string };
+export type Search = Filters & { fav?: string; type?: string };
 
 const pick = (v: unknown, ids: string[]) => (typeof v === "string" && ids.includes(v) ? v : undefined);
 
@@ -16,12 +16,14 @@ export function parseSearch(s: Record<string, unknown>): Search {
   if (budget) out.budget = budget;
   if (area) out.area = area;
   if (q) out.q = q;
+  const type = pick(s["type"], HALL_TYPES.map((o) => o.id));
+  if (type) out.type = type;
   if (s["fav"] === "1" || s["fav"] === 1) out.fav = "1";
   return out;
 }
 
 export function filterSearch(s: Search): Filters {
-  const { fav: _fav, ...rest } = s;
+  const { fav: _fav, type: _type, ...rest } = s;
   return rest;
 }
 
