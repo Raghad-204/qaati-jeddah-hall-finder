@@ -39,3 +39,4 @@ use the editor.
 - Favorites are stored in the browser (localStorage) and shown at /halls?fav=1. Why: no accounts and no extra page beyond the PRD.
 - Hall categories (الأقسام) live in src/lib/categories.ts and filter /halls via the `type` search param. Why: reuse the results page and empty state.
 - hall-images: anon insert-only (jpg/png/webp ≤5MB via bucket limits + extension check); update/delete admin-only. Why: owners submit without accounts but cannot overwrite files.
+- The hall chat assistant (src/lib/assistant.*) sends only approved halls to the AI Gateway and returns hall IDs via JSON schema; the server maps IDs back to real halls, so cards can never show invented halls. Chat is not persisted. Why: no invented data, no personal data stored.
