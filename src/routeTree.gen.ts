@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AddRouteImport } from './routes/add'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as SubmittedRouteImport } from './routes/submitted'
 import { Route as HallsIndexRouteImport } from './routes/halls.index'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AddRoute = AddRouteImport.update({
   id: '/add',
   path: '/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -50,6 +56,7 @@ const HallsIdRoute = HallsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
+  '/admin': typeof AdminRoute
   '/categories': typeof CategoriesRoute
   '/submitted': typeof SubmittedRoute
   '/halls/$id': typeof HallsIdRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
+  '/admin': typeof AdminRoute
   '/categories': typeof CategoriesRoute
   '/submitted': typeof SubmittedRoute
   '/halls/$id': typeof HallsIdRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/add': typeof AddRoute
+  '/admin': typeof AdminRoute
   '/categories': typeof CategoriesRoute
   '/submitted': typeof SubmittedRoute
   '/halls/$id': typeof HallsIdRoute
@@ -75,13 +84,27 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/add' | '/categories' | '/submitted' | '/halls/$id' | '/halls/'
+    | '/'
+    | '/add'
+    | '/admin'
+    | '/categories'
+    | '/submitted'
+    | '/halls/$id'
+    | '/halls/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/add' | '/categories' | '/submitted' | '/halls/$id' | '/halls'
+  to:
+    | '/'
+    | '/add'
+    | '/admin'
+    | '/categories'
+    | '/submitted'
+    | '/halls/$id'
+    | '/halls'
   id:
     | '__root__'
     | '/'
     | '/add'
+    | '/admin'
     | '/categories'
     | '/submitted'
     | '/halls/$id'
@@ -91,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AddRoute: typeof AddRoute
+  AdminRoute: typeof AdminRoute
   CategoriesRoute: typeof CategoriesRoute
   SubmittedRoute: typeof SubmittedRoute
   HallsIdRoute: typeof HallsIdRoute
@@ -111,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/add'
       fullPath: '/add'
       preLoaderRoute: typeof AddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -147,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddRoute: AddRoute,
+  AdminRoute: AdminRoute,
   CategoriesRoute: CategoriesRoute,
   SubmittedRoute: SubmittedRoute,
   HallsIdRoute: HallsIdRoute,

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/submitted")({
   component: Submitted,
 });
 
-const MESSAGE = "بنراجع البيانات والصور خلال يومين، ونرسل لك على واتساب أول ما تنشر.";
+const MESSAGE = "قاعتك تنتظر المراجعة";
 
 function Submitted() {
   return (

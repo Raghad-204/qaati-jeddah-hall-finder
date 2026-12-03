@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Plus, X } from "lucide-react";
 import { AREAS, EVENTS, HALLS, HALL_TYPES } from "@/lib/halls";
 import { addHallSchema } from "@/lib/add-hall-schema";
+import { submitHall } from "@/lib/submit-hall";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteHeader";
 import { PillGroup } from "@/components/site/Pill";
 import { btnPrimary, cardBase, inputBase } from "@/components/site/ui";
@@ -45,6 +46,8 @@ function AddHall() {
   const desktop = useIsDesktop();
   const [form, setForm] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const previews = useMemo(() => form.images.map((f) => URL.createObjectURL(f)), [form.images]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
@@ -56,7 +59,7 @@ function AddHall() {
   const cls = (k: keyof Form) => `${inputBase} ${errors[k] ? "border-destructive" : ""}`;
 
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = addHallSchema.safeParse(form);
     if (!r.success) {
@@ -69,7 +72,17 @@ function AddHall() {
       document.querySelector<HTMLElement>("[aria-invalid='true'], [role='alert']")?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
-    navigate({ to: "/submitted" });
+    if (sending) return;
+    setSending(true);
+    setSendError("");
+    try {
+      await submitHall(form);
+      navigate({ to: "/submitted" });
+    } catch (x) {
+      console.error(x);
+      setSendError("ما قدرنا نرسل قاعتك، جرّب مرة ثانية.");
+      setSending(false);
+    }
   };
 
   const formEl = (
@@ -133,9 +146,10 @@ function AddHall() {
       <Field label="رقم الواتساب" error={err("whatsapp")} id="f-wa">
         <input id="f-wa" dir="ltr" inputMode="numeric" className={`${cls("whatsapp")} text-right`} placeholder="05XXXXXXXX" maxLength={10} value={form.whatsapp} aria-invalid={!!err("whatsapp")} onChange={(e) => set("whatsapp", e.target.value)} />
       </Field>
+      {sendError && <p role="alert" className="text-sm text-destructive">{sendError}</p>}
       {desktop && (
-        <button type="submit" className={`${btnPrimary} w-full`}>
-          أرسل قاعتك
+        <button type="submit" disabled={sending} className={`${btnPrimary} w-full disabled:opacity-60`}>
+          {sending ? "جاري الإرسال..." : "أرسل قاعتك"}
         </button>
       )}
     </form>
@@ -154,7 +168,7 @@ function AddHall() {
         <p className="mt-2 text-xs text-muted-foreground">عبّ بياناتها مرة وحدة، ونراجعها وننشرها مجانًا.</p>
         <div className={`${cardBase} mt-5 p-4`}>{!desktop && formEl}</div>
         <div className="sticky bottom-0 z-40 -mx-5 mt-5 bg-background px-5 py-4">
-          <button type="submit" form="add-hall" className={`${btnPrimary} w-full`}>أرسل قاعتك</button>
+          <button type="submit" form="add-hall" disabled={sending} className={`${btnPrimary} w-full disabled:opacity-60`}>{sending ? "جاري الإرسال..." : "أرسل قاعتك"}</button>
         </div>
       </div>
 

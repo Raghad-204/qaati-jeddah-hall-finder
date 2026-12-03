@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import { HALLS, arNum, arPrice, filterHalls } from "@/lib/halls";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { approvedHallsQuery } from "@/lib/halls-query";
+import { arNum, arPrice, filterHalls } from "@/lib/halls";
 import { filterSearch, hallsWord, parseSearch, summaryChips } from "@/lib/search";
 import { useFavorites } from "@/lib/favorites";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteHeader";
@@ -12,6 +14,7 @@ import { CATEGORIES } from "@/lib/categories";
 
 export const Route = createFileRoute("/halls/")({
   validateSearch: (s: Record<string, unknown>) => parseSearch(s),
+  loader: ({ context }) => context.queryClient.ensureQueryData(approvedHallsQuery),
   head: () => ({
     meta: [
       { title: "القاعات — قاعتي" },
@@ -29,7 +32,8 @@ function HallsPage() {
   const search = Route.useSearch();
   const favs = useFavorites();
   const isFav = search.fav === "1";
-  const base = filterHalls(HALLS, filterSearch(search));
+  const { data: halls } = useSuspenseQuery(approvedHallsQuery);
+  const base = filterHalls(halls, filterSearch(search));
   const typed = search.type ? base.filter((h) => h.type === search.type) : base;
   const results = isFav ? typed.filter((h) => favs.has(h.id)) : typed;
   const category = CATEGORIES.find((c) => c.type === search.type);

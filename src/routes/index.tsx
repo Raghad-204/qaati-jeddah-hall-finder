@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { approvedHallsQuery } from "@/lib/halls-query";
 import { Search as SearchIcon, SlidersHorizontal, X } from "lucide-react";
 import { HALLS, filterHalls, arNum } from "@/lib/halls";
 import { filterSearch, hallsWord, parseSearch, summaryChips, type Search } from "@/lib/search";
@@ -14,6 +16,7 @@ import { btnPrimary } from "@/components/site/ui";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>) => parseSearch(s),
+  loader: ({ context }) => context.queryClient.ensureQueryData(approvedHallsQuery),
   head: () => ({
     meta: [
       { title: "قاعتي — قاعتك أقرب مما تتوقع" },
@@ -40,7 +43,8 @@ function Index() {
   const [welcome, setWelcome] = useState(true);
   const [sheet, setSheet] = useState(false);
   const favs = useFavorites();
-  const results = filterHalls(HALLS, filterSearch(search));
+  const { data: halls } = useSuspenseQuery(approvedHallsQuery);
+  const results = filterHalls(halls, filterSearch(search));
   const chips = summaryChips(search);
 
   useEffect(() => setDraft(search), [search]);
@@ -122,7 +126,7 @@ function Index() {
         </form>
         <h2 className="mt-8 text-2xl font-bold">كل القاعات</h2>
         <div className="mt-3 space-y-6">
-          {HALLS.map((h) => (
+          {halls.map((h) => (
             <HallCard key={h.id} hall={h} search={{}} fav={favs.has(h.id)} onFav={() => favs.toggle(h.id)} />
           ))}
         </div>

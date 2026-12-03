@@ -1,16 +1,17 @@
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useState } from "react";
 import { Check, ChevronRight, Heart, MapPin, MessageCircle } from "lucide-react";
-import { EVENTS, GUESTS, HALLS, arNum, arPrice, areaLabel, labelOf, toLatinDigits, typeLabel, whatsappLink } from "@/lib/halls";
+import { EVENTS, GUESTS, arNum, arPrice, areaLabel, labelOf, toLatinDigits, typeLabel, whatsappLink } from "@/lib/halls";
 import { parseSearch } from "@/lib/search";
+import { approvedHallQuery } from "@/lib/halls-query";
 import { useFavorites } from "@/lib/favorites";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteHeader";
 import { btnPrimary, cardBase, inputBase } from "@/components/site/ui";
 
 export const Route = createFileRoute("/halls/$id")({
   validateSearch: (s: Record<string, unknown>) => parseSearch(s),
-  loader: ({ params }) => {
-    const hall = HALLS.find((h) => h.id === params.id);
+  loader: async ({ context, params }) => {
+    const hall = await context.queryClient.ensureQueryData(approvedHallQuery(params.id));
     if (!hall) throw notFound();
     return { hall };
   },
@@ -87,8 +88,8 @@ function HallPage() {
   const stats = [
     { label: "السعة", value: `حتى ${arNum(hall.capacity)} ضيف` },
     { label: "السعر", value: `من ${arPrice(hall.price)}` },
-    { label: "الأقسام", value: hall.sections },
-    { label: "المواقف", value: `${arNum(hall.parking)} سيارة` },
+    { label: "الأقسام", value: hall.sections || "—" },
+    { label: "المواقف", value: hall.parking ? `${arNum(hall.parking)} سيارة` : "—" },
   ];
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hall.name} ${hall.location} جدة`)}`;
 

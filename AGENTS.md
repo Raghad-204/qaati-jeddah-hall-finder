@@ -30,7 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Halls are static data in src/lib/halls.ts for now; the add-hall form only validates (src/lib/add-hall-schema.ts) and does not save. Why: real saving and admin approval come in a later step.
+- Halls live in the Lovable Cloud `halls` table; public pages read approved halls through src/lib/halls.functions.ts (publishable-key server client) and src/lib/halls-query.ts. HALLS in src/lib/halls.ts stays only as decor photos and test fixtures. Why: one source of truth with admin approval.
+- New halls are inserted from the browser as status=pending (src/lib/submit-hall.ts); RLS only allows pending inserts, and only the admin role (user_roles, granted by trigger to the verified admin email) reads non-approved rows or changes status. Why: no server code needed for submissions, security stays in the database.
+- hall-images is a private bucket (workspace blocks public buckets) with an anon read policy; stored image URLs are 10-year signed URLs. Why: keep plain image URLs in halls.images.
+- /admin is ssr:false and renders its own sign-in form instead of redirecting. Why: single admin page, session lives in the browser.
 - Filters live in URL search params parsed by src/lib/search.ts. Why: shareable results and back-button support.
 - Each page renders a phone layout (below md) and a computer layout (md+) matching the 01–07 and W01–W04 designs. Why: the two designs differ structurally, not just in sizing.
 - Favorites are stored in the browser (localStorage) and shown at /halls?fav=1. Why: no accounts and no extra page beyond the PRD.
