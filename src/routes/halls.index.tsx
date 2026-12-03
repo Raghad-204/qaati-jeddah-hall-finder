@@ -65,11 +65,17 @@ function HallsPage() {
     <div className="min-h-screen bg-background">
       {/* Mobile 03 / 04 */}
       <div className="px-5 pt-6 md:hidden">
-        <div className="flex items-center gap-3">
-          <Link to="/" search={editSearch} aria-label="رجوع" className="flex h-9 w-9 items-center justify-center rounded-full bg-card shadow-card">
-            <ChevronRight className="h-4 w-4" />
-          </Link>
-          <h1 className="text-2xl font-bold">{results.length || isFav || category ? title : "نتائج البحث"}</h1>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+          {category ? (
+            <Link to="/categories" aria-label="رجوع" className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card shadow-card">
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          ) : (
+            <Link to="/" search={editSearch} aria-label="رجوع" className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card shadow-card">
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          )}
+          <h1 className="min-w-0 text-2xl leading-normal font-bold">{results.length || isFav || category ? title : "نتائج البحث"}</h1>
         </div>
         {chips.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
