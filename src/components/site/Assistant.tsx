@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageCircle, Send, X } from "lucide-react";
+import { Heart, MessageCircle, Send, X } from "lucide-react";
 import { chatAssistant } from "@/lib/assistant.functions";
 import { arNum, arPrice, type Hall } from "@/lib/halls";
+import { useFavorites } from "@/lib/favorites";
+import type { AssistantAction } from "@/lib/assistant-tools";
 
-type Msg = { role: "user" | "assistant"; text: string; halls?: Hall[] };
+type Msg = { role: "user" | "assistant"; text: string; halls?: Hall[]; action?: AssistantAction };
 const CHIPS = ["زواج ٣٠٠ شخص", "قاعة فندقية", "استراحة لعزيمة"];
 
 export function Assistant() {
@@ -14,11 +16,16 @@ export function Assistant() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const ask = useServerFn(chatAssistant);
+  const favs = useFavorites();
   const end = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const m = useMutation({
     mutationFn: (turns: Msg[]) => ask({ data: { turns: turns.map(({ role, text }) => ({ role, text })) } }),
-    onSuccess: (r) => setMsgs((p) => [...p, { role: "assistant", text: r.reply, halls: r.halls }]),
+    onSuccess: (r) => {
+      const a = r.action;
+      if (a?.kind === "favorite") (a.op === "add" ? favs.add : favs.remove)(a.hallId);
+      setMsgs((p) => [...p, { role: "assistant", text: r.reply, halls: r.halls, action: a }]);
+    },
     onError: () => setMsgs((p) => [...p, { role: "assistant", text: "صار خطأ بسيط، جرّب مرة ثانية." }]),
   });
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, m.isPending]);
@@ -71,6 +78,25 @@ export function Assistant() {
                 ) : (
                   <div className="space-y-2">
                     <p className="text-sm leading-7 text-foreground">{msg.text}</p>
+                    {msg.action?.kind === "favorite" && (
+                      <p className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary">
+                        <Heart className="h-3.5 w-3.5" fill={msg.action.op === "add" ? "currentColor" : "none"} />
+                        {msg.action.op === "add" ? `انحفظت ${msg.action.hallName} في المفضلة` : `انشالت ${msg.action.hallName} من المفضلة`}
+                      </p>
+                    )}
+                    {msg.action?.kind === "whatsapp" && (
+                      <div className="space-y-3 rounded-2xl bg-card p-3 shadow-card">
+                        <p className="text-xs font-semibold text-muted-foreground">رسالة جاهزة لـ {msg.action.draft.hallName}</p>
+                        <p className="rounded-xl bg-secondary p-3 text-sm leading-7">{msg.action.draft.message}</p>
+                        {msg.action.draft.overCapacity && (
+                          <p className="text-xs font-medium text-destructive">تنبيه: عدد ضيوفك أكثر من سعة القاعة (حتى {arNum(msg.action.draft.capacity)} ضيف).</p>
+                        )}
+                        <a href={msg.action.draft.url} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-[14px] bg-primary text-sm font-semibold text-primary-foreground">
+                          <MessageCircle className="h-4 w-4" /> أرسل على واتساب القاعة
+                        </a>
+                        <p className="text-[11px] text-muted-foreground">الحجز النهائي يكون مع صاحب القاعة.</p>
+                      </div>
+                    )}
                     {msg.halls?.map((h) => (
                       <Link
                         key={h.id}

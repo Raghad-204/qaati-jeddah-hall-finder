@@ -40,3 +40,4 @@ use the editor.
 - Hall categories (الأقسام) live in src/lib/categories.ts and filter /halls via the `type` search param. Why: reuse the results page and empty state.
 - hall-images: anon insert-only (jpg/png/webp ≤5MB via bucket limits + extension check); update/delete admin-only. Why: owners submit without accounts but cannot overwrite files.
 - The hall chat assistant (src/lib/assistant.*) sends only approved halls to the AI Gateway and returns hall IDs via JSON schema; the server maps IDs back to real halls, so cards can never show invented halls. Chat is not persisted. Why: no invented data, no personal data stored.
+- Assistant tools (favorites, WhatsApp draft) are returned as a structured `tool` field, validated server-side in runTool against approved halls, and executed in the browser (favorites stay in localStorage, synced via a window event). Why: favorites live in the browser and the model can never act on invented halls.
