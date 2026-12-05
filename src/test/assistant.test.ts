@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixHayy, runTool } from "@/lib/assistant.server";
+import { arOccasion, buildWhatsappDraft } from "@/lib/assistant-tools";
 import { HALLS } from "@/lib/halls";
 
 describe("assistant district spelling", () => {
@@ -39,5 +40,34 @@ describe("assistant tools", () => {
   it("favorites add and remove", () => {
     expect(runTool({ name: "add_to_favorites", hall_id: h.id, occasion: "", date: "", guests: "" }, HALLS)).toMatchObject({ op: "add", hallId: h.id });
     expect(runTool({ name: "remove_from_favorites", hall_id: h.id, occasion: "", date: "", guests: "" }, HALLS)).toMatchObject({ op: "remove" });
+  });
+});
+
+describe("ready message event type", () => {
+  const h = HALLS[0]!;
+  it("writes English event types in Arabic", () => {
+    expect(arOccasion("wedding")).toBe("زواج");
+    expect(arOccasion("engagement")).toBe("خطوبة");
+    expect(arOccasion("graduation ceremony")).toBe("تخرج");
+    expect(arOccasion("birthday party")).toBe("عيد ميلاد");
+    expect(arOccasion("زواج wedding")).toBe("زواج");
+  });
+  it("keeps an Arabic event type as it is", () => {
+    expect(arOccasion("عزيمة عائلية")).toBe("عزيمة عائلية");
+  });
+  it("drops an English event type it cannot translate", () => {
+    expect(arOccasion("some random thing")).toBe("");
+    expect(arOccasion("مناسبة")).toBe("");
+  });
+  it("the ready message never contains English", () => {
+    const d = buildWhatsappDraft(h, "wedding", "١٥ يناير", 100);
+    expect(d.message).toContain(`لمناسبة زواج`);
+    expect(/[A-Za-z]/.test(d.message)).toBe(false);
+  });
+  it("the message stays complete without an event type", () => {
+    const d = buildWhatsappDraft(h, "", "١٥ يناير", 100);
+    expect(d.message).not.toContain("لمناسبة");
+    expect(d.message).toContain(h.name);
+    expect(d.message).toContain("هل القاعة متاحة؟ وكم السعر؟");
   });
 });
