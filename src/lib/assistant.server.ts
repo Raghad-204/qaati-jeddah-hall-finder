@@ -3,7 +3,7 @@ import { buildWhatsappDraft, parseGuests, type AssistantAction, type ToolName } 
 import { areaLabel, typeLabel, type Hall } from "./halls";
 
 export type ChatTurn = { role: "user" | "assistant"; text: string };
-export type AssistantReply = { reply: string; halls: Hall[]; action?: AssistantAction };
+export type AssistantReply = { reply: string; halls: Hall[]; action?: AssistantAction | undefined };
 
 /** Keeps the district spelling the same as the rest of the site: «حي», never «حى». */
 export const fixHayy = (s: string) => s.replace(/\u062d\u0649(?=[^\u0627-\u064a]|$)/g, "\u062d\u064a");

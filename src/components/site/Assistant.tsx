@@ -8,7 +8,7 @@ import { arNum, arPrice, type Hall } from "@/lib/halls";
 import { useFavorites } from "@/lib/favorites";
 import type { AssistantAction } from "@/lib/assistant-tools";
 
-type Msg = { role: "user" | "assistant"; text: string; halls?: Hall[]; action?: AssistantAction };
+type Msg = { role: "user" | "assistant"; text: string; halls?: Hall[]; action?: AssistantAction | undefined };
 const CHIPS = ["زواج ٣٠٠ شخص", "قاعة فندقية", "استراحة لعزيمة"];
 
 export function Assistant() {
